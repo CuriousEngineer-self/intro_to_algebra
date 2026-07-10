@@ -1,4 +1,5 @@
 # First Steps in Algebra — ಬೀಜಗಣಿತದ ಮೊದಲ ಹೆಜ್ಜೆಗಳು
+This is a 100% Claude generated code!!
 
 **An interactive, bilingual (English / ಕನ್ನಡ) introduction to algebra for young students —
 four visual lessons in one standalone HTML file. No installation, no internet, no server.**

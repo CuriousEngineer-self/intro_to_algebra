@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>First Steps in Algebra — ಬೀಜಗಣಿತದ ಮೊದಲ ಹೆಜ್ಜೆಗಳು</title>
+<style>
+  :root{
+    --board:#1f4237; --board-dark:#173428;
+    --frame:#8a5a33; --frame-dark:#6e4523;
+    --chalk:#f6f3e8; --chalk-dim:#cfd8cd;
+    --chalk-yellow:#ffd95e; --chalk-pink:#ff9d9d; --chalk-blue:#9dd6ff;
+    --correct:#7fe08a; --wrong:#ff8a7a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    min-height:100vh;
+    background:var(--frame);
+    background-image:
+      repeating-linear-gradient(90deg, rgba(0,0,0,.07) 0 2px, transparent 2px 90px),
+      linear-gradient(var(--frame), var(--frame-dark));
+    font-family:'Comic Sans MS','Chalkboard SE','Segoe Print','Nirmala UI','Tunga',sans-serif;
+    color:var(--chalk);
+    display:flex;align-items:flex-start;justify-content:center;
+    padding:18px;
+  }
+  .board{
+    width:100%;max-width:860px;
+    background:var(--board);
+    background-image:radial-gradient(ellipse at 30% 20%, rgba(255,255,255,.05), transparent 60%),
+                     radial-gradient(ellipse at 80% 80%, rgba(0,0,0,.15), transparent 60%);
+    border:14px solid var(--frame-dark);
+    border-radius:14px;
+    box-shadow:0 12px 40px rgba(0,0,0,.45), inset 0 0 60px rgba(0,0,0,.35);
+    padding:24px 28px 26px;
+  }
+  header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  h1{font-size:1.6rem;color:var(--chalk-yellow);text-shadow:0 0 6px rgba(255,217,94,.35)}
+  select{
+    padding:8px 12px;font:inherit;background:rgba(255,255,255,.08);
+    border:2px dashed var(--chalk-dim);border-radius:10px;color:var(--chalk);outline:none;
+  }
+  select option{color:#222}
+
+  nav{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 6px}
+  .tab{
+    font:inherit;cursor:pointer;border:none;border-radius:12px 12px 0 0;
+    padding:10px 16px;font-size:1rem;color:var(--chalk-dim);
+    background:rgba(255,255,255,.07);border-bottom:3px solid transparent;
+  }
+  .tab.active{color:var(--board-dark);background:var(--chalk-yellow);font-weight:bold}
+  .lesson{display:none;border-top:2px dashed rgba(255,255,255,.25);padding-top:18px}
+  .lesson.active{display:block;animation:fadein .3s ease}
+  @keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .intro{color:var(--chalk-blue);font-size:1.05rem;margin-bottom:14px;line-height:1.5}
+  .bigidea{
+    margin-top:18px;padding:12px 16px;border:2px dashed var(--chalk-yellow);
+    border-radius:12px;color:var(--chalk-yellow);font-size:1.05rem;line-height:1.5
+  }
+  .stage{
+    text-align:center;margin:10px 0;padding:14px 6px;
+    background:rgba(0,0,0,.15);border-radius:12px;
+  }
+  .eqline{font-size:1.8rem;letter-spacing:2px;margin:12px 0;text-align:center}
+  .eqline .x{color:var(--chalk-pink)}
+  .controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+  button{
+    font:inherit;cursor:pointer;border:none;border-radius:12px;
+    padding:10px 16px;font-size:1rem;color:var(--board-dark);
+    background:var(--chalk-yellow);box-shadow:0 3px 0 rgba(0,0,0,.3);
+    transition:transform .08s ease;
+  }
+  button:hover{transform:translateY(-2px)}
+  button:active{transform:translateY(1px)}
+  button:disabled{opacity:.4;cursor:not-allowed;transform:none}
+  button.blue{background:var(--chalk-blue)}
+  button.pink{background:var(--chalk-pink)}
+  button.green{background:var(--correct)}
+  input[type=number]{
+    width:110px;padding:9px 10px;font:inherit;font-size:1.2rem;text-align:center;
+    background:rgba(255,255,255,.08);border:2px dashed var(--chalk-dim);
+    border-radius:10px;color:var(--chalk);outline:none;
+  }
+  input[type=range]{width:min(340px,80%)}
+  input:focus{border-color:var(--chalk-yellow)}
+  .msg{text-align:center;min-height:1.8rem;margin-top:10px;font-size:1.15rem}
+  .msg.ok{color:var(--correct)} .msg.bad{color:var(--wrong)}
+  .mangoes{font-size:2.2rem;line-height:1.4;letter-spacing:2px}
+  .shake{animation:shake .5s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+  table{border-collapse:collapse;margin:10px auto;font-size:1rem}
+  th,td{border:1px dashed rgba(255,255,255,.3);padding:6px 14px;text-align:center}
+  th{color:var(--chalk-yellow)}
+  details{margin-top:16px;font-size:.85rem;color:var(--chalk-dim)}
+  details summary{cursor:pointer;color:var(--chalk-blue)}
+  details p{margin:8px 0 0;line-height:1.5}
+  .machine{
+    display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin:10px 0
+  }
+  .machine .mbox{
+    background:rgba(255,255,255,.1);border:3px solid var(--chalk-blue);border-radius:14px;
+    padding:16px 20px;font-size:1.1rem;text-align:center;min-width:180px;
+  }
+  .machine .mbox .gear{font-size:2.2rem}
+  .arrow{font-size:2rem;color:var(--chalk-dim)}
+  .out{
+    min-width:90px;min-height:52px;display:inline-flex;align-items:center;justify-content:center;
+    font-size:1.7rem;color:var(--chalk-yellow);
+    border:2px dashed var(--chalk-yellow);border-radius:12px;padding:4px 14px;
+  }
+  svg text{font-family:inherit}
+  .modebar{display:flex;gap:10px;justify-content:center;margin-bottom:10px;flex-wrap:wrap}
+  .modebar button{padding:8px 14px;font-size:.95rem}
+  .modebar button.on{outline:3px solid var(--chalk);outline-offset:2px}
+  @media (max-width:560px){ .eqline{font-size:1.4rem} h1{font-size:1.25rem} }
+</style>
+</head>
+<body>
+<div class="board">
+  <header>
+    <h1 id="title"></h1>
+    <select id="lang">
+      <option value="en">English</option>
+      <option value="kn">ಕನ್ನಡ</option>
+    </select>
+  </header>
+
+  <nav>
+    <button class="tab active" data-l="0" id="tab0"></button>
+    <button class="tab" data-l="1" id="tab1"></button>
+    <button class="tab" data-l="2" id="tab2"></button>
+    <button class="tab" data-l="3" id="tab3"></button>
+  </nav>
+
+  <!-- ============ LESSON 1 : MYSTERY BOX ============ -->
+  <section class="lesson active" id="lesson0">
+    <div class="intro" id="l0-intro"></div>
+    <div class="stage" id="l0-stage">
+      <div class="mangoes" id="l0-left"></div>
+      <div class="eqline">=</div>
+      <div class="mangoes" id="l0-right"></div>
+    </div>
+    <div class="eqline" id="l0-eq"></div>
+    <div class="controls">
+      <span id="l0-label" style="align-self:center"></span>
+      <input type="number" id="l0-guess" min="0" max="20">
+      <button id="l0-check" class="green"></button>
+      <button id="l0-new" class="blue"></button>
+    </div>
+    <div class="msg" id="l0-msg"></div>
+    <div class="bigidea" id="l0-idea"></div>
+    <details><summary id="l0-tn"></summary><p id="l0-tnp"></p></details>
+  </section>
+
+  <!-- ============ LESSON 2 : BALANCE ============ -->
+  <section class="lesson" id="lesson1">
+    <div class="intro" id="l1-intro"></div>
+    <div class="eqline" id="l1-eq"></div>
+    <div class="stage"><div id="l1-svgwrap"></div></div>
+    <div class="controls">
+      <button id="l1-minus" class="green"></button>
+      <button id="l1-div" class="blue"></button>
+      <button id="l1-cheat" class="pink"></button>
+      <button id="l1-new"></button>
+    </div>
+    <div class="msg" id="l1-msg"></div>
+    <div class="bigidea" id="l1-idea"></div>
+    <details><summary id="l1-tn"></summary><p id="l1-tnp"></p></details>
+  </section>
+
+  <!-- ============ LESSON 3 : NUMBER MACHINE ============ -->
+  <section class="lesson" id="lesson2">
+    <div class="intro" id="l2-intro"></div>
+    <div class="modebar">
+      <button id="l2-mode-try" class="blue on"></button>
+      <button id="l2-mode-guess" class="pink"></button>
+    </div>
+    <div class="machine">
+      <input type="number" id="l2-in" min="-99" max="99">
+      <span class="arrow">&#10140;</span>
+      <div class="mbox"><div class="gear">&#9881;&#65039;</div><div id="l2-rule"></div></div>
+      <span class="arrow">&#10140;</span>
+      <span class="out" id="l2-out">?</span>
+    </div>
+    <div class="controls">
+      <button id="l2-run" class="green"></button>
+      <button id="l2-newrule" class="blue"></button>
+    </div>
+    <div id="l2-guessarea" style="display:none">
+      <table id="l2-table"><tr><th id="l2-th-in"></th><th id="l2-th-out"></th></tr></table>
+      <div class="controls">
+        <span id="l2-guess-label" style="align-self:center"></span>
+        <span style="align-self:center">&#215;</span><input type="number" id="l2-ga" style="width:70px">
+        <span style="align-self:center">+</span><input type="number" id="l2-gb" style="width:70px">
+        <button id="l2-gcheck" class="green"></button>
+      </div>
+    </div>
+    <div class="msg" id="l2-msg"></div>
+    <div class="bigidea" id="l2-idea"></div>
+    <details><summary id="l2-tn"></summary><p id="l2-tnp"></p></details>
+  </section>
+
+  <!-- ============ LESSON 4 : GROWING PATTERNS ============ -->
+  <section class="lesson" id="lesson3">
+    <div class="intro" id="l3-intro"></div>
+    <div class="modebar">
+      <button id="l3-sq" class="blue on"></button>
+      <button id="l3-tr" class="pink"></button>
+    </div>
+    <div class="stage">
+      <svg id="l3-svg" viewBox="0 0 720 130" width="100%" height="130"></svg>
+      <input type="range" id="l3-n" min="1" max="8" value="1">
+    </div>
+    <table id="l3-table"></table>
+    <div class="eqline" id="l3-formula"></div>
+    <div class="controls">
+      <span id="l3-biglabel" style="align-self:center"></span>
+      <input type="number" id="l3-bign" min="1" max="100000">
+      <button id="l3-bigbtn" class="green">=</button>
+      <span class="out" id="l3-bigout">?</span>
+    </div>
+    <div class="bigidea" id="l3-idea"></div>
+    <details><summary id="l3-tn"></summary><p id="l3-tnp"></p></details>
+  </section>
+</div>
+
+<script>
+/* =====================================================================
+   LANGUAGE PACK — plain text; teachers, please correct the Kannada!
+   ===================================================================== */
+const S = {
+  title   :{en:'✨ First Steps in Algebra ✨', kn:'✨ ಬೀಜಗಣಿತದ ಮೊದಲ ಹೆಜ್ಜೆಗಳು ✨'},
+  tab0    :{en:'1. Mystery Box',       kn:'1. ನಿಗೂಢ ಪೆಟ್ಟಿಗೆ'},
+  tab1    :{en:'2. The Balance',       kn:'2. ತಕ್ಕಡಿ'},
+  tab2    :{en:'3. Number Machine',    kn:'3. ಸಂಖ್ಯಾ ಯಂತ್ರ'},
+  tab3    :{en:'4. Growing Patterns',  kn:'4. ಬೆಳೆಯುವ ನಮೂನೆಗಳು'},
+  check   :{en:'Check ✍',              kn:'ಪರಿಶೀಲಿಸಿ ✍'},
+  newPuz  :{en:'New puzzle 🎲',        kn:'ಹೊಸ ಒಗಟು 🎲'},
+  correct :{en:'✔ Correct! Well done!',kn:'✔ ಸರಿ! ಭೇಷ್!'},
+  tryAgain:{en:'✖ Try again!',         kn:'✖ ಇನ್ನೊಮ್ಮೆ ಪ್ರಯತ್ನಿಸಿ!'},
+
+  /* Lesson 1 */
+  l0intro :{en:'Some mangoes are hiding inside the box 📦. Both sides of the “=” have the SAME number of mangoes. How many are hiding?',
+            kn:'ಪೆಟ್ಟಿಗೆಯೊಳಗೆ 📦 ಕೆಲವು ಮಾವಿನಹಣ್ಣುಗಳು ಅಡಗಿವೆ. “=” ಚಿಹ್ನೆಯ ಎರಡೂ ಕಡೆ ಸಮಾನ ಸಂಖ್ಯೆಯ ಹಣ್ಣುಗಳಿವೆ. ಎಷ್ಟು ಅಡಗಿವೆ?'},
+  l0label :{en:'In the box:',          kn:'ಪೆಟ್ಟಿಗೆಯಲ್ಲಿ:'},
+  l0idea  :{en:'💡 Big idea: mathematicians are lazy — instead of drawing a box, they write a letter! 📦 + 3 = 7 becomes x + 3 = 7. The letter x simply means “the number we do not know yet”.',
+            kn:'💡 ದೊಡ್ಡ ವಿಚಾರ: ಗಣಿತಜ್ಞರು ಪೆಟ್ಟಿಗೆ ಬಿಡಿಸುವ ಬದಲು ಒಂದು ಅಕ್ಷರ ಬರೆಯುತ್ತಾರೆ! 📦 + 3 = 7 ಎಂಬುದು x + 3 = 7 ಆಗುತ್ತದೆ. x ಎಂದರೆ “ಇನ್ನೂ ಗೊತ್ತಿಲ್ಲದ ಸಂಖ್ಯೆ” ಅಷ್ಟೇ.'},
+  l0reveal:{en:n=>`The box had ${n} mangoes! So x = ${n}.`,
+            kn:n=>`ಪೆಟ್ಟಿಗೆಯಲ್ಲಿ ${n} ಹಣ್ಣುಗಳಿದ್ದವು! ಆದ್ದರಿಂದ x = ${n}.`},
+
+  /* Lesson 2 */
+  l1intro :{en:'An equation is like a balance scale ⚖. Both pans weigh exactly the same. The golden rule: whatever you do, do it to BOTH sides!',
+            kn:'ಸಮೀಕರಣವು ತಕ್ಕಡಿಯಂತೆ ⚖. ಎರಡೂ ತಟ್ಟೆಗಳ ತೂಕ ಸಮ. ಸುವರ್ಣ ನಿಯಮ: ಏನೇ ಮಾಡಿದರೂ, ಎರಡೂ ಕಡೆ ಮಾಡಿ!'},
+  l1minus :{en:'Take 1 from both sides ➖',     kn:'ಎರಡೂ ಕಡೆಯಿಂದ 1 ತೆಗೆಯಿರಿ ➖'},
+  l1div   :{en:'Share both sides equally ➗',   kn:'ಎರಡೂ ಕಡೆ ಸಮವಾಗಿ ಹಂಚಿ ➗'},
+  l1cheat :{en:'Take 1 from LEFT only 😈',      kn:'ಎಡದಿಂದ ಮಾತ್ರ 1 ತೆಗೆಯಿರಿ 😈'},
+  l1tip   :{en:'⚠ The scale tipped! We must do the same to both sides. Putting it back…',
+            kn:'⚠ ತಕ್ಕಡಿ ವಾಲಿತು! ಎರಡೂ ಕಡೆ ಸಮಾನವಾಗಿ ಮಾಡಬೇಕು. ಹಿಂದಕ್ಕೆ ಇಡುತ್ತೇವೆ…'},
+  l1solved:{en:v=>`🎉 The bag opens… x = ${v}!`, kn:v=>`🎉 ಚೀಲ ತೆರೆಯಿತು… x = ${v}!`},
+  l1idea  :{en:'💡 Big idea: solving an equation = keeping the balance while making x stand alone. Remove the same from both sides; share both sides equally.',
+            kn:'💡 ದೊಡ್ಡ ವಿಚಾರ: ಸಮೀಕರಣ ಬಿಡಿಸುವುದು = ಸಮತೋಲನ ಉಳಿಸಿಕೊಂಡು x ಅನ್ನು ಒಂಟಿಯಾಗಿ ನಿಲ್ಲಿಸುವುದು. ಎರಡೂ ಕಡೆಯಿಂದ ಸಮ ತೆಗೆಯಿರಿ; ಎರಡೂ ಕಡೆ ಸಮ ಹಂಚಿ.'},
+
+  /* Lesson 3 */
+  l2intro :{en:'This machine follows a rule. Feed it a number and watch what comes out!',
+            kn:'ಈ ಯಂತ್ರ ಒಂದು ನಿಯಮ ಪಾಲಿಸುತ್ತದೆ. ಒಂದು ಸಂಖ್ಯೆ ಹಾಕಿ, ಏನು ಹೊರಬರುತ್ತದೆ ನೋಡಿ!'},
+  l2try   :{en:'Watch the rule 👀',    kn:'ನಿಯಮ ನೋಡಿ 👀'},
+  l2guess :{en:'Guess the rule 🕵',    kn:'ನಿಯಮ ಊಹಿಸಿ 🕵'},
+  l2run   :{en:'Put it in! ⬇',        kn:'ಹಾಕಿ! ⬇'},
+  l2new   :{en:'New rule 🎲',          kn:'ಹೊಸ ನಿಯಮ 🎲'},
+  l2rule  :{en:(a,b)=>`Rule: × ${a} then + ${b}<br><small>n ➝ ${a}n + ${b}</small>`,
+            kn:(a,b)=>`ನಿಯಮ: × ${a} ನಂತರ + ${b}<br><small>n ➝ ${a}n + ${b}</small>`},
+  l2hidden:{en:'Rule: ??? (hidden)',   kn:'ನಿಯಮ: ??? (ಅಡಗಿದೆ)'},
+  l2guessL:{en:'My guess — the rule is:', kn:'ನನ್ನ ಊಹೆ — ನಿಯಮ:'},
+  l2in    :{en:'In',                   kn:'ಒಳಗೆ'},
+  l2out   :{en:'Out',                  kn:'ಹೊರಗೆ'},
+  l2revealed:{en:(a,b)=>`🎉 Yes! The rule was × ${a} then + ${b}, i.e. ${a}n + ${b}.`,
+            kn:(a,b)=>`🎉 ಹೌದು! ನಿಯಮ × ${a} ನಂತರ + ${b}, ಅಂದರೆ ${a}n + ${b}.`},
+  l2idea  :{en:'💡 Big idea: “×2 then +3” written in algebra is 2n + 3. A letter lets ONE line describe what happens to EVERY number.',
+            kn:'💡 ದೊಡ್ಡ ವಿಚಾರ: “×2 ನಂತರ +3” ಅನ್ನು ಬೀಜಗಣಿತದಲ್ಲಿ 2n + 3 ಎಂದು ಬರೆಯುತ್ತಾರೆ. ಒಂದು ಅಕ್ಷರವು ಎಲ್ಲಾ ಸಂಖ್ಯೆಗಳಿಗೆ ಏನಾಗುತ್ತದೆ ಎಂಬುದನ್ನು ಒಂದೇ ಸಾಲಿನಲ್ಲಿ ಹೇಳುತ್ತದೆ.'},
+
+  /* Lesson 4 */
+  l3intro :{en:'Matchstick squares! Move the slider and count the sticks. Do you see the pattern? A formula counts them instantly — even for 1000 squares!',
+            kn:'ಬೆಂಕಿಕಡ್ಡಿ ಚೌಕಗಳು! ಸ್ಲೈಡರ್ ಸರಿಸಿ, ಕಡ್ಡಿಗಳನ್ನು ಎಣಿಸಿ. ನಮೂನೆ ಕಾಣುತ್ತಿದೆಯೇ? ಸೂತ್ರವು ಕ್ಷಣದಲ್ಲಿ ಎಣಿಸುತ್ತದೆ — 1000 ಚೌಕಗಳಿಗೂ ಸಹ!'},
+  l3sq    :{en:'Squares ⬜',            kn:'ಚೌಕಗಳು ⬜'},
+  l3tr    :{en:'Triangles 🔺',          kn:'ತ್ರಿಭುಜಗಳು 🔺'},
+  l3shapes:{en:'shapes (n)',            kn:'ಆಕೃತಿಗಳು (n)'},
+  l3sticks:{en:'sticks',               kn:'ಕಡ್ಡಿಗಳು'},
+  l3formulaSq:{en:n=>`sticks = 3 × n + 1 &nbsp; (now: 3 × ${n} + 1 = ${3*n+1})`,
+            kn:n=>`ಕಡ್ಡಿಗಳು = 3 × n + 1 &nbsp; (ಈಗ: 3 × ${n} + 1 = ${3*n+1})`},
+  l3formulaTr:{en:n=>`sticks = 2 × n + 1 &nbsp; (now: 2 × ${n} + 1 = ${2*n+1})`,
+            kn:n=>`ಕಡ್ಡಿಗಳು = 2 × n + 1 &nbsp; (ಈಗ: 2 × ${n} + 1 = ${2*n+1})`},
+  l3biglabel:{en:'Too many to draw? Ask the formula! n =',
+            kn:'ಬಿಡಿಸಲು ತುಂಬಾ ಹೆಚ್ಚೇ? ಸೂತ್ರವನ್ನು ಕೇಳಿ! n ='},
+  l3idea  :{en:'💡 Big idea: counting is slow, formulas are instant. Algebra finds the rule once — then it works for any n, forever.',
+            kn:'💡 ದೊಡ್ಡ ವಿಚಾರ: ಎಣಿಸುವುದು ನಿಧಾನ, ಸೂತ್ರ ಕ್ಷಣಮಾತ್ರ. ಬೀಜಗಣಿತವು ನಿಯಮವನ್ನು ಒಮ್ಮೆ ಕಂಡುಹಿಡಿಯುತ್ತದೆ — ನಂತರ ಅದು ಯಾವುದೇ n ಗೆ, ಎಂದೆಂದಿಗೂ ಕೆಲಸ ಮಾಡುತ್ತದೆ.'},
+
+  teacherNote:{en:'📖 For the teacher', kn:'📖 ಶಿಕ್ಷಕರಿಗೆ'},
+  tn0:{en:'Let students shout guesses before typing. After 3–4 puzzles, write “📦 + 3 = 7” on the board, then cross out the box and write x. The whole point of this lesson is that x is nothing scary — it is just the box.',
+       kn:'Let students shout guesses before typing. After 3–4 puzzles, write “📦 + 3 = 7” on the board, then cross out the box and write x. The whole point of this lesson is that x is nothing scary — it is just the box.'},
+  tn1:{en:'Do NOT skip the 😈 button — seeing the scale tip teaches the golden rule better than any words. Ask “why did it tip?” Let a student answer before you do. The ➗ button appears only when the x-bags stand alone.',
+       kn:'Do NOT skip the 😈 button — seeing the scale tip teaches the golden rule better than any words. Ask “why did it tip?” Let a student answer before you do. The ➗ button appears only when the x-bags stand alone.'},
+  tn2:{en:'In guess mode, encourage feeding 0 first (it reveals “+ b” directly!), then 1. This is genuine mathematical detective work. Connect to lesson 1: the rule is hidden, like the box.',
+       kn:'In guess mode, encourage feeding 0 first (it reveals “+ b” directly!), then 1. This is genuine mathematical detective work. Connect to lesson 1: the rule is hidden, like the box.'},
+  tn3:{en:'Have students predict the stick count BEFORE moving the slider. Then ask: “how many for 100 squares?” — let them feel that counting fails, then reveal the formula box. That moment is why algebra exists.',
+       kn:'Have students predict the stick count BEFORE moving the slider. Then ask: “how many for 100 squares?” — let them feel that counting fails, then reveal the formula box. That moment is why algebra exists.'}
+};
+
+let LANG = localStorage.getItem('mp_lang') || 'en';
+const $ = id => document.getElementById(id);
+const s = k => S[k][LANG];
+function rint(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
+
+/* ---- little sounds (Web Audio) ---- */
+let AC=null;
+function ac(){ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended')AC.resume(); return AC; }
+function tone(f,st,d,type,vol){ const c=ac(),o=c.createOscillator(),g=c.createGain();
+  o.type=type;o.frequency.value=f;
+  g.gain.setValueAtTime(.0001,c.currentTime+st);
+  g.gain.linearRampToValueAtTime(vol,c.currentTime+st+.02);
+  g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+st+d);
+  o.connect(g).connect(c.destination);o.start(c.currentTime+st);o.stop(c.currentTime+st+d+.05); }
+const chime =()=>{[523,659,784,1047].forEach((f,i)=>tone(f,i*.12,.3,'triangle',.22));};
+const buzz  =()=>{tone(150,0,.22,'sawtooth',.2);tone(110,.24,.3,'sawtooth',.2);};
+const click =()=>tone(880,0,.08,'square',.08);
+
+/* =====================================================================
+   LESSON 1 — MYSTERY BOX
+   ===================================================================== */
+let L0 = {};
+function l0New(){
+  L0.hidden = rint(1,7);
+  L0.visible = rint(2,5);
+  L0.total = L0.hidden + L0.visible;
+  $('l0-left').textContent = '🥭'.repeat(L0.visible) + ' 📦';
+  $('l0-right').textContent = '🥭'.repeat(L0.total);
+  $('l0-eq').innerHTML = `📦 + ${L0.visible} = ${L0.total} &nbsp;&nbsp;&nbsp; <span class="x">x</span> + ${L0.visible} = ${L0.total}`;
+  $('l0-guess').value=''; $('l0-msg').textContent=''; $('l0-msg').className='msg';
+  $('l0-guess').focus();
+}
+function l0Check(){
+  const g = Number($('l0-guess').value);
+  const m = $('l0-msg');
+  if(g === L0.hidden){
+    m.textContent = s('correct') + ' ' + S.l0reveal[LANG](L0.hidden);
+    m.className='msg ok'; chime();
+    $('l0-left').textContent = '🥭'.repeat(L0.visible) + ' 📭' + '🥭'.repeat(L0.hidden);
+  }else{
+    m.textContent = s('tryAgain'); m.className='msg bad'; buzz();
+    $('l0-stage').classList.remove('shake'); void $('l0-stage').offsetWidth;
+    $('l0-stage').classList.add('shake');
+  }
+}
+
+/* =====================================================================
+   LESSON 2 — BALANCE SCALE  (state: a·x + b = c, hidden xVal)
+   ===================================================================== */
+let L1 = {};
+const PRESETS = [ [1,3,0], [1,5,0], [2,0,0], [2,2,0], [3,1,0] ]; // [a,b,_] x random
+let presetIdx = 0;
+function l1New(){
+  const p = PRESETS[presetIdx % PRESETS.length]; presetIdx++;
+  L1.a = p[0]; L1.b = p[1];
+  L1.x = rint(2,5);
+  L1.c = L1.a*L1.x + L1.b;
+  L1.solved=false; L1.locked=false;
+  l1Render(0);
+  $('l1-msg').textContent=''; $('l1-msg').className='msg';
+}
+function l1EqText(){
+  const ax = L1.a===0?'':(L1.a===1?'x':L1.a+'x');
+  let left = ax;
+  if(L1.b>0) left += (left?' + ':'') + L1.b;
+  if(!left) left='0';
+  return `${left} = ${L1.c}`;
+}
+function l1Render(tilt){
+  $('l1-eq').innerHTML = L1.solved
+    ? `<span class="x">x</span> = ${L1.c}`
+    : l1EqText().replace(/x/g,'<span class="x">x</span>');
+  const W=640,H=270,cx=W/2,cy=70,half=210;
+  const a=tilt*Math.PI/180;
+  const lx=cx-half*Math.cos(a), ly=cy+half*Math.sin(a);
+  const rx=cx+half*Math.cos(a), ry=cy-half*Math.sin(a);
+  const panY=95;
+  function pan(px,py,items){
+    let g=`<line x1="${px-40}" y1="${py+panY}" x2="${px}" y2="${py}" stroke="var(--chalk-dim)" stroke-width="2"/>`+
+          `<line x1="${px+40}" y1="${py+panY}" x2="${px}" y2="${py}" stroke="var(--chalk-dim)" stroke-width="2"/>`+
+          `<ellipse cx="${px}" cy="${py+panY}" rx="58" ry="10" fill="none" stroke="var(--chalk)" stroke-width="3"/>`;
+    // stack items above dish, rows of 4
+    items.forEach((it,i)=>{
+      const row=Math.floor(i/4), col=i%4;
+      const ix=px-52+col*28, iy=py+panY-22-row*26;
+      if(it==='x'){
+        g+=`<path d="M ${ix} ${iy+18} q -4 -14 6 -18 l 8 0 q 10 4 6 18 z" fill="var(--chalk-pink)" opacity=".9"/>`+
+           `<text x="${ix+10}" y="${iy+14}" font-size="13" text-anchor="middle" fill="#3a1f1f" font-weight="bold">x</text>`;
+      }else if(it==='X'){ // opened bag showing value
+        g+=`<circle cx="${ix+10}" cy="${iy+9}" r="12" fill="var(--correct)"/>`+
+           `<text x="${ix+10}" y="${iy+14}" font-size="12" text-anchor="middle" fill="#173428" font-weight="bold">${L1.c}</text>`;
+      }else{
+        g+=`<rect x="${ix}" y="${iy}" width="20" height="18" rx="3" fill="var(--chalk-yellow)"/>`+
+           `<text x="${ix+10}" y="${iy+13}" font-size="11" text-anchor="middle" fill="#3a1f1f">1</text>`;
+      }
+    });
+    return g;
+  }
+  const leftItems = L1.solved
+    ? Array(L1.a).fill('X')
+    : Array(L1.a).fill('x').concat(Array(L1.b).fill('1'));
+  const rightItems = Array(L1.c).fill('1');
+  $('l1-svgwrap').innerHTML =
+  `<svg viewBox="0 0 ${W} ${H}" width="100%">
+     <polygon points="${cx-26},${H-14} ${cx+26},${H-14} ${cx},${cy}" fill="none" stroke="var(--frame-dark)" stroke-width="5"/>
+     <line x1="${lx}" y1="${ly}" x2="${rx}" y2="${ry}" stroke="var(--chalk)" stroke-width="6" stroke-linecap="round"/>
+     <circle cx="${cx}" cy="${cy}" r="7" fill="var(--chalk-yellow)"/>
+     ${pan(lx,ly,leftItems)}
+     ${pan(rx,ry,rightItems)}
+   </svg>`;
+  // button states
+  $('l1-minus').disabled = L1.solved || L1.locked || L1.b<1;
+  $('l1-div').disabled   = L1.solved || L1.locked || !(L1.b===0 && L1.a>1 && L1.c%L1.a===0);
+  $('l1-cheat').disabled = L1.solved || L1.locked || L1.b<1;
+}
+function l1CheckSolved(){
+  if(L1.a===1 && L1.b===0 && !L1.solved){
+    L1.solved=true; chime();
+    $('l1-msg').textContent = S.l1solved[LANG](L1.c);
+    $('l1-msg').className='msg ok';
+    l1Render(0);
+  }
+}
+function l1Minus(){ if(L1.b<1||L1.solved)return; click(); L1.b--; L1.c--; l1Render(0); l1CheckSolved(); }
+function l1Div(){ if(!(L1.b===0&&L1.a>1))return; click(); L1.c=L1.c/L1.a; L1.a=1; l1Render(0); l1CheckSolved(); }
+function l1Cheat(){
+  if(L1.b<1||L1.solved||L1.locked)return;
+  L1.locked=true; L1.b--;
+  buzz();
+  l1Render(-9); // left became lighter -> right side sinks (negative tilt: right down)
+  $('l1-svgwrap').classList.remove('shake'); void $('l1-svgwrap').offsetWidth;
+  $('l1-svgwrap').classList.add('shake');
+  $('l1-msg').textContent = s('l1tip'); $('l1-msg').className='msg bad';
+  setTimeout(()=>{ L1.b++; L1.locked=false; l1Render(0);
+    $('l1-msg').textContent=''; }, 2000);
+}
+
+/* =====================================================================
+   LESSON 3 — NUMBER MACHINE
+   ===================================================================== */
+let L2 = {mode:'try'};
+function l2NewRule(){
+  L2.a=rint(2,5); L2.b=rint(0,9); L2.trials=[];
+  $('l2-out').textContent='?'; $('l2-msg').textContent=''; $('l2-msg').className='msg';
+  $('l2-table').innerHTML=`<tr><th>${s('l2in')}</th><th>${s('l2out')}</th></tr>`;
+  $('l2-ga').value=''; $('l2-gb').value='';
+  $('l2-rule').innerHTML = L2.mode==='try' ? S.l2rule[LANG](L2.a,L2.b) : s('l2hidden');
+}
+function l2SetMode(m){
+  L2.mode=m;
+  $('l2-mode-try').classList.toggle('on', m==='try');
+  $('l2-mode-guess').classList.toggle('on', m==='guess');
+  $('l2-guessarea').style.display = m==='guess' ? 'block' : 'none';
+  l2NewRule();
+}
+function l2Run(){
+  const v=$('l2-in').value.trim(); if(v==='')return;
+  const n=Number(v), out=L2.a*n+L2.b;
+  click();
+  $('l2-out').textContent='…';
+  setTimeout(()=>{ $('l2-out').textContent=out; tone(1200,0,.15,'triangle',.15); },450);
+  if(L2.mode==='guess'){
+    L2.trials.push([n,out]);
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${n}</td><td>${out}</td>`;
+    $('l2-table').appendChild(tr);
+  }
+}
+function l2GuessCheck(){
+  const ga=Number($('l2-ga').value), gb=Number($('l2-gb').value);
+  const m=$('l2-msg');
+  if(ga===L2.a && gb===L2.b){
+    m.textContent=S.l2revealed[LANG](L2.a,L2.b); m.className='msg ok'; chime();
+    $('l2-rule').innerHTML=S.l2rule[LANG](L2.a,L2.b);
+  }else{ m.textContent=s('tryAgain'); m.className='msg bad'; buzz(); }
+}
+
+/* =====================================================================
+   LESSON 4 — GROWING PATTERNS
+   ===================================================================== */
+let L3={shape:'sq'};
+function l3Draw(){
+  const n=Number($('l3-n').value);
+  const svg=$('l3-svg'); const sSize=64, x0=20, y0=20, H=sSize;
+  let lines=[];
+  const stroke='stroke="var(--chalk-yellow)" stroke-width="5" stroke-linecap="round"';
+  if(L3.shape==='sq'){
+    for(let i=0;i<n;i++){
+      const x=x0+i*sSize;
+      if(i===0) lines.push(`<line x1="${x}" y1="${y0}" x2="${x}" y2="${y0+H}" ${stroke}/>`);
+      lines.push(`<line x1="${x}" y1="${y0}" x2="${x+sSize}" y2="${y0}" ${stroke}/>`);
+      lines.push(`<line x1="${x}" y1="${y0+H}" x2="${x+sSize}" y2="${y0+H}" ${stroke}/>`);
+      lines.push(`<line x1="${x+sSize}" y1="${y0}" x2="${x+sSize}" y2="${y0+H}" ${stroke}/>`);
+    }
+  }else{
+    /* zigzag triangle strip: n triangles need vertices v0..v(n+1);
+       zigzag edges v(i)-v(i+1) = n+1 sticks, base edges v(i)-v(i+2) = n sticks,
+       total 2n+1 */
+    const pts=[];
+    for(let i=0;i<=n+1;i++) pts.push([x0+i*(sSize/1.6), i%2===0 ? y0+H : y0]);
+    for(let i=0;i<=n;i++)
+      lines.push(`<line x1="${pts[i][0]}" y1="${pts[i][1]}" x2="${pts[i+1][0]}" y2="${pts[i+1][1]}" ${stroke}/>`);
+    for(let i=0;i<n;i++)
+      lines.push(`<line x1="${pts[i][0]}" y1="${pts[i][1]}" x2="${pts[i+2][0]}" y2="${pts[i+2][1]}" ${stroke}/>`);
+  }
+  svg.innerHTML=lines.join('');
+  // table
+  let rows=`<tr><th>${s('l3shapes')}</th><th>${s('l3sticks')}</th></tr>`;
+  for(let i=1;i<=n;i++){
+    const st=L3.shape==='sq'?3*i+1:2*i+1;
+    rows+=`<tr${i===n?' style="color:var(--chalk-yellow)"':''}><td>${i}</td><td>${st}</td></tr>`;
+  }
+  $('l3-table').innerHTML=rows;
+  $('l3-formula').innerHTML=(L3.shape==='sq'?S.l3formulaSq:S.l3formulaTr)[LANG](n);
+}
+function l3Shape(sh){
+  L3.shape=sh;
+  $('l3-sq').classList.toggle('on',sh==='sq');
+  $('l3-tr').classList.toggle('on',sh==='tr');
+  l3Draw(); $('l3-bigout').textContent='?';
+}
+function l3Big(){
+  const n=Number($('l3-bign').value); if(!n||n<1)return;
+  const st=L3.shape==='sq'?3*n+1:2*n+1;
+  chime();
+  $('l3-bigout').textContent=st;
+}
+
+/* =====================================================================
+   NAV + I18N WIRING
+   ===================================================================== */
+function applyLang(){
+  document.title = S.title[LANG].replace(/✨ /g,'').replace(/ ✨/g,'');
+  $('title').textContent=s('title');
+  ['tab0','tab1','tab2','tab3'].forEach(k=>$(k).textContent=s(k));
+  // L0
+  $('l0-intro').textContent=s('l0intro');
+  $('l0-label').textContent=s('l0label');
+  $('l0-check').textContent=s('check');
+  $('l0-new').textContent=s('newPuz');
+  $('l0-idea').textContent=s('l0idea');
+  $('l0-tn').textContent=s('teacherNote'); $('l0-tnp').textContent=s('tn0');
+  // L1
+  $('l1-intro').textContent=s('l1intro');
+  $('l1-minus').textContent=s('l1minus');
+  $('l1-div').textContent=s('l1div');
+  $('l1-cheat').textContent=s('l1cheat');
+  $('l1-new').textContent=s('newPuz');
+  $('l1-idea').textContent=s('l1idea');
+  $('l1-tn').textContent=s('teacherNote'); $('l1-tnp').textContent=s('tn1');
+  // L2
+  $('l2-intro').textContent=s('l2intro');
+  $('l2-mode-try').textContent=s('l2try');
+  $('l2-mode-guess').textContent=s('l2guess');
+  $('l2-run').textContent=s('l2run');
+  $('l2-newrule').textContent=s('l2new');
+  $('l2-guess-label').textContent=s('l2guessL');
+  $('l2-gcheck').textContent=s('check');
+  $('l2-idea').textContent=s('l2idea');
+  $('l2-tn').textContent=s('teacherNote'); $('l2-tnp').textContent=s('tn2');
+  $('l2-rule').innerHTML = L2.a===undefined ? '' : (L2.mode==='try'?S.l2rule[LANG](L2.a,L2.b):s('l2hidden'));
+  $('l2-th-in')&&($('l2-th-in').textContent=s('l2in'));
+  $('l2-th-out')&&($('l2-th-out').textContent=s('l2out'));
+  // L3
+  $('l3-intro').textContent=s('l3intro');
+  $('l3-sq').textContent=s('l3sq');
+  $('l3-tr').textContent=s('l3tr');
+  $('l3-biglabel').textContent=s('l3biglabel');
+  $('l3-idea').textContent=s('l3idea');
+  $('l3-tn').textContent=s('teacherNote'); $('l3-tnp').textContent=s('tn3');
+  l3Draw();
+}
+
+document.querySelectorAll('.tab').forEach(tb=>{
+  tb.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.lesson').forEach(x=>x.classList.remove('active'));
+    tb.classList.add('active');
+    $('lesson'+tb.dataset.l).classList.add('active');
+    ac();
+  };
+});
+$('lang').value=LANG;
+$('lang').onchange=e=>{ LANG=e.target.value; localStorage.setItem('mp_lang',LANG); applyLang(); };
+
+$('l0-check').onclick=l0Check;
+$('l0-new').onclick=()=>{ac();l0New();};
+$('l0-guess').addEventListener('keydown',e=>{if(e.key==='Enter')l0Check();});
+$('l1-minus').onclick=l1Minus;
+$('l1-div').onclick=l1Div;
+$('l1-cheat').onclick=l1Cheat;
+$('l1-new').onclick=()=>{ac();l1New();};
+$('l2-mode-try').onclick=()=>l2SetMode('try');
+$('l2-mode-guess').onclick=()=>l2SetMode('guess');
+$('l2-run').onclick=l2Run;
+$('l2-in').addEventListener('keydown',e=>{if(e.key==='Enter')l2Run();});
+$('l2-newrule').onclick=l2NewRule;
+$('l2-gcheck').onclick=l2GuessCheck;
+$('l3-n').oninput=l3Draw;
+$('l3-sq').onclick=()=>l3Shape('sq');
+$('l3-tr').onclick=()=>l3Shape('tr');
+$('l3-bigbtn').onclick=l3Big;
+
+applyLang();
+l0New(); l1New(); l2NewRule(); l3Draw();
+</script>
+</body>
+</html>
